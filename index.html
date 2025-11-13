@@ -4,123 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel</title>
+    <!-- Firebase SDK Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-database-compat.js"></script>
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f0f2f5;
-            color: #1c1e21;
-            margin: 0;
-            padding: 20px;
-        }
-
-        /* --- Login Screen Styles --- */
-        #login-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.7);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-
-        .login-box {
-            background: #fff;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            text-align: center;
-            width: 90%;
-            max-width: 350px;
-        }
-
-        .login-box h2 {
-            margin-top: 0;
-            margin-bottom: 20px;
-            color: #333;
-        }
-
-        #password-input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 1rem;
-            margin-bottom: 20px;
-        }
-
-        #login-error {
-            color: #dc3545;
-            margin-bottom: 15px;
-            min-height: 20px;
-        }
-        
-        /* --- Main Admin Panel Styles --- */
-        #admin-panel {
-            display: none; /* Hidden by default */
-            max-width: 800px;
-            margin: 0 auto;
-            background: #fff;
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        h1, h2 {
-            color: #333;
-            border-bottom: 2px solid #eee;
-            padding-bottom: 10px;
-            margin-top: 0;
-        }
-
-        .form-group { margin-bottom: 20px; }
-        label { display: block; font-weight: 600; margin-bottom: 8px; }
-        input[type="text"], input[type="url"] {
-            width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;
-            box-sizing: border-box; font-size: 1rem;
-        }
-        input[type="file"] { padding: 5px 0; }
-
-        .button {
-            display: inline-block; background-color: #007bff; color: white;
-            padding: 12px 20px; border: none; border-radius: 6px; cursor: pointer;
-            font-size: 1rem; font-weight: 600; text-align: center;
-            text-decoration: none; transition: background-color 0.2s;
-        }
-        .button.secondary { background-color: #6c757d; }
-        .button.danger { background-color: #dc3545; }
-        .button:hover { background-color: #0056b3; }
-        .button.secondary:hover { background-color: #5a6268; }
-        .button.danger:hover { background-color: #c82333; }
-
-        #links-list { list-style: none; padding: 0; }
-        #links-list li {
-            background-color: #fafafa; padding: 15px; border: 1px solid #e9e9e9;
-            border-radius: 6px; margin-bottom: 10px; display: flex;
-            justify-content: space-between; align-items: center; flex-wrap: wrap;
-        }
-        .link-info { flex-grow: 1; }
-        .link-info strong { display: block; margin-bottom: 5px; }
-        .link-info span { color: #555; word-break: break-all; }
-        .link-actions { margin-top: 10px; flex-shrink: 0; margin-left: 15px; }
-        .preview-image {
-            max-width: 80px; max-height: 80px; border-radius: 50%;
-            margin-top: 10px; border: 1px solid #ddd;
-        }
-        .notification {
-            padding: 15px; background-color: #28a745; color: white;
-            border-radius: 6px; text-align: center; margin-bottom: 20px;
-            display: none;
-        }
+        body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; background-color:#f0f2f5; color:#1c1e21; margin:0; padding:20px; }
+        #login-container { position:fixed; top:0; left:0; width:100%; height:100%; background-color:rgba(0,0,0,0.7); display:flex; justify-content:center; align-items:center; z-index:1000; }
+        .login-box { background:#fff; padding:30px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15); text-align:center; width:90%; max-width:350px; }
+        .login-box h2 { margin-top:0; margin-bottom:20px; color:#333; }
+        #password-input { width:100%; padding:12px; border:1px solid #ddd; border-radius:6px; box-sizing:border-box; font-size:1rem; margin-bottom:20px; }
+        #login-error { color:#dc3545; margin-bottom:15px; min-height:20px; }
+        #admin-panel { display:none; max-width:800px; margin:0 auto; background:#fff; padding:25px; border-radius:8px; box-shadow:0 2px 4px rgba(0,0,0,0.1); }
+        h1, h2 { color:#333; border-bottom:2px solid #eee; padding-bottom:10px; margin-top:0; }
+        .form-group { margin-bottom:20px; }
+        label { display:block; font-weight:600; margin-bottom:8px; }
+        input[type="text"], input[type="url"] { width:100%; padding:10px; border:1px solid #ddd; border-radius:6px; box-sizing:border-box; font-size:1rem; }
+        input[type="file"] { padding:5px 0; }
+        .button { display:inline-block; background-color:#007bff; color:white; padding:12px 20px; border:none; border-radius:6px; cursor:pointer; font-size:1rem; font-weight:600; text-align:center; text-decoration:none; transition:background-color 0.2s; }
+        .button.secondary { background-color:#6c757d; }
+        .button.danger { background-color:#dc3545; }
+        .button:hover { background-color:#0056b3; }
+        #links-list { list-style:none; padding:0; }
+        #links-list li { background-color:#fafafa; padding:15px; border:1px solid #e9e9e9; border-radius:6px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+        .link-info strong { display:block; margin-bottom:5px; }
+        .link-info span { color:#555; word-break:break-all; }
+        .link-actions { margin-left:15px; }
+        .preview-image { max-width:80px; max-height:80px; border-radius:50%; margin-top:10px; border:1px solid #ddd; }
+        .notification { padding:15px; color:white; border-radius:6px; text-align:center; margin-bottom:20px; display:none; }
+        .success { background-color:#28a745; }
+        .error { background-color:#dc3545; }
     </style>
 </head>
 <body>
 
-    <!-- Login Screen -->
     <div id="login-container">
         <div class="login-box">
             <h2>Admin Login</h2>
@@ -130,166 +46,138 @@
         </div>
     </div>
 
-    <!-- Main Admin Panel (Initially Hidden) -->
     <div id="admin-panel">
-        <div class="container">
-             <h1>Admin Panel</h1>
-             <div id="notification" class="notification">Settings saved!</div>
-             <a href="user.html" target="_blank" class="button" style="margin-bottom: 20px;">View Live Page</a>
-     
-             <section id="profile-settings">
-                 <h2>Profile Settings</h2>
-                 <div class="form-group">
-                     <label for="profile-pic">Profile Picture</label>
-                     <input type="file" id="profile-pic-input" accept="image/*">
-                     <img id="profile-pic-preview" class="preview-image" src="https://via.placeholder.com/80" alt="Profile preview">
-                 </div>
-                 <div class="form-group">
-                     <label for="profile-name">Name</label>
-                     <input type="text" id="profile-name" placeholder="Enter your name">
-                 </div>
-                 <div class="form-group">
-                     <label for="profile-subtitle">Subtitle</label>
-                     <input type="text" id="profile-subtitle" placeholder="e.g., Hit Record.">
-                 </div>
-             </section>
-     
-             <section id="links-management">
-                 <h2>Manage Links</h2>
-                 <div class="form-group">
-                     <input type="hidden" id="link-index">
-                     <label for="link-title">Link Title</label>
-                     <input type="text" id="link-title" placeholder="e.g., Our Website">
-                 </div>
-                 <div class="form-group">
-                     <label for="link-url">Link URL</label>
-                     <input type="url" id="link-url" placeholder="https://example.com">
-                 </div>
-                 <div class="form-group">
-                     <label for="link-logo">Link Logo (Optional)</label>
-                     <input type="file" id="link-logo-input" accept="image/*">
-                 </div>
-                 <button id="add-link-btn" class="button">Add New Link</button>
-                 <button id="cancel-edit-btn" class="button secondary" style="display:none;">Cancel Edit</button>
-     
-                 <h3 style="margin-top: 30px;">Current Links</h3>
-                 <ul id="links-list"></ul>
-             </section>
-             
-             <section id="socials-settings">
-                 <h2>Social Media Links</h2>
-                 <div class="form-group">
-                     <label for="social-twitter">Twitter URL</label>
-                     <input type="url" id="social-twitter" placeholder="https://twitter.com/username">
-                 </div>
-                 <div class="form-group">
-                     <label for="social-facebook">Facebook URL</label>
-                     <input type="url" id="social-facebook" placeholder="https://facebook.com/username">
-                 </div>
-                  <div class="form-group">
-                     <label for="social-instagram">Instagram URL</label>
-                     <input type="url" id="social-instagram" placeholder="https://instagram.com/username">
-                 </div>
-                  <div class="form-group">
-                     <label for="social-spotify">Spotify URL</label>
-                     <input type="url" id="social-spotify" placeholder="https://spotify.com/artist/...">
-                 </div>
-             </section>
-        </div>
+        <h1>Admin Panel</h1>
+        <div id="notification" class="notification"></div>
+        
+        <section id="profile-settings">
+            <h2>Profile Settings</h2>
+            <div class="form-group">
+                <label for="profile-pic">Profile Picture (Avatar)</label>
+                <input type="file" id="profile-pic-input" accept="image/*">
+                <img id="profile-pic-preview" class="preview-image" src="https://via.placeholder.com/80" alt="Profile preview">
+            </div>
+            <div class="form-group">
+                <label for="profile-name">Name</label>
+                <input type="text" id="profile-name" placeholder="Enter your name">
+            </div>
+            <div class="form-group">
+                <label for="profile-bio">Bio / Subtitle</label>
+                <input type="text" id="profile-bio" placeholder="e.g., Hit Record.">
+            </div>
+        </section>
+
+        <section id="links-management">
+            <h2>Manage Links</h2>
+            <div class="form-group">
+                <input type="hidden" id="link-index">
+                <label for="link-title">Link Title</label>
+                <input type="text" id="link-title" placeholder="e.g., Our Website">
+            </div>
+            <div class="form-group">
+                <label for="link-url">Link URL</label>
+                <input type="url" id="link-url" placeholder="https://example.com">
+            </div>
+            <div class="form-group">
+                <label for="link-icon">Link Icon (Logo)</label>
+                <input type="file" id="link-icon-input" accept="image/*">
+            </div>
+            <button id="add-link-btn" class="button">Add New Link</button>
+            <button id="cancel-edit-btn" class="button secondary" style="display:none;">Cancel Edit</button>
+
+            <h3 style="margin-top: 30px;">Current Links</h3>
+            <ul id="links-list"></ul>
+        </section>
+
+        <button id="save-all-btn" class="button" style="background-color: #28a745; margin-top: 20px;">Save All Changes to Live Site</button>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-
-            // --- Password and Security ---
-            // Password ko yahan direct likha gaya hai. Yeh kam secure hai lekin local file par kaam karega.
             const CORRECT_PASSWORD = 'devansh7985';
             
             const loginContainer = document.getElementById('login-container');
             const adminPanel = document.getElementById('admin-panel');
             const loginBtn = document.getElementById('login-btn');
             const passwordInput = document.getElementById('password-input');
-            const loginError = document.getElementById('login-error');
 
             function verifyPassword() {
-                const enteredPassword = passwordInput.value;
-                
-                if (enteredPassword === CORRECT_PASSWORD) {
+                if (passwordInput.value === CORRECT_PASSWORD) {
                     sessionStorage.setItem('isAdminAuthenticated', 'true');
                     showAdminPanel();
                 } else {
-                    loginError.textContent = 'Incorrect Password. Please try again.';
-                    passwordInput.value = '';
+                    document.getElementById('login-error').textContent = 'Incorrect Password.';
                 }
             }
             
             function showAdminPanel() {
                 loginContainer.style.display = 'none';
                 adminPanel.style.display = 'block';
-                loadState(); // Load admin data only after successful login
+                initializeAppAndLoadData();
             }
 
-            // Check if user is already authenticated in this session
             if (sessionStorage.getItem('isAdminAuthenticated') === 'true') {
                 showAdminPanel();
             }
 
             loginBtn.addEventListener('click', verifyPassword);
-            passwordInput.addEventListener('keyup', (event) => {
-                if (event.key === 'Enter') {
-                    verifyPassword();
-                }
-            });
+            passwordInput.addEventListener('keyup', e => e.key === 'Enter' && verifyPassword());
 
-
-            // --- Admin Panel Logic (Remains the same) ---
-            const state = {
-                profile: { pic: '', name: '', subtitle: '' },
-                links: [],
-                socials: { twitter: '', facebook: '', instagram: '', spotify: '' }
+            // --- Admin Panel Logic ---
+            const firebaseConfig = {
+                apiKey: "AIzaSyB6S12pE6M9LbWJC0-wX9dJAboGZ2cYmy0",
+                authDomain: "skillforgex-6aaa1.firebaseapp.com",
+                databaseURL: "https://skillforgex-6aaa1-default-rtdb.firebaseio.com",
+                projectId: "skillforgex-6aaa1",
+                storageBucket: "skillforgex-6aaa1.firebasestorage.app"
             };
-            
+
+            let db;
+            const state = { profile: {}, links: [] };
+
             const notification = document.getElementById('notification');
             const profilePicInput = document.getElementById('profile-pic-input');
             const profilePicPreview = document.getElementById('profile-pic-preview');
             const profileNameInput = document.getElementById('profile-name');
-            const profileSubtitleInput = document.getElementById('profile-subtitle');
+            const profileBioInput = document.getElementById('profile-bio');
             
             const linkTitleInput = document.getElementById('link-title');
             const linkUrlInput = document.getElementById('link-url');
-            const linkLogoInput = document.getElementById('link-logo-input');
+            const linkIconInput = document.getElementById('link-icon-input');
             const linkIndexInput = document.getElementById('link-index');
             const addLinkBtn = document.getElementById('add-link-btn');
             const cancelEditBtn = document.getElementById('cancel-edit-btn');
             const linksList = document.getElementById('links-list');
+            const saveAllBtn = document.getElementById('save-all-btn');
 
-            const socialInputs = {
-                twitter: document.getElementById('social-twitter'),
-                facebook: document.getElementById('social-facebook'),
-                instagram: document.getElementById('social-instagram'),
-                spotify: document.getElementById('social-spotify')
-            };
+            async function initializeAppAndLoadData() {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                db = firebase.database();
+                
+                try {
+                    const snapshot = await db.ref('/').once('value');
+                    const data = snapshot.val() || {};
+                    state.profile = data.profile || { avatar: '', name: '', bio: '' };
+                    state.links = data.links || [];
+                    render();
+                } catch (error) {
+                    showNotification('Error loading data from Firebase.', 'error');
+                }
+            }
 
-            const showNotification = () => {
+            function showNotification(message, type = 'success') {
+                notification.textContent = message;
+                notification.className = `notification ${type}`;
                 notification.style.display = 'block';
-                setTimeout(() => { notification.style.display = 'none'; }, 2000);
-            };
+                setTimeout(() => { notification.style.display = 'none'; }, 3000);
+            }
 
-            const saveState = () => {
-                localStorage.setItem('linktreeData', JSON.stringify(state));
-                showNotification();
-            };
-
-            const loadState = () => {
-                const savedData = JSON.parse(localStorage.getItem('linktreeData'));
-                if (savedData) { Object.assign(state, savedData); }
-                render();
-            };
-            
-            const render = () => {
-                profilePicPreview.src = state.profile.pic || 'https://via.placeholder.com/80';
-                profileNameInput.value = state.profile.name;
-                profileSubtitleInput.value = state.profile.subtitle;
+            function render() {
+                profilePicPreview.src = state.profile.avatar || 'https://via.placeholder.com/80';
+                profileNameInput.value = state.profile.name || '';
+                profileBioInput.value = state.profile.bio || '';
                 
                 linksList.innerHTML = '';
                 state.links.forEach((link, index) => {
@@ -302,65 +190,75 @@
                         </div>`;
                     linksList.appendChild(li);
                 });
-                
-                for (const [platform, input] of Object.entries(socialInputs)) {
-                    input.value = state.socials[platform] || '';
-                }
-            };
+            }
 
-            const handleImageUpload = (file) => {
-                return new Promise((resolve) => {
-                    if (file) {
-                        const reader = new FileReader();
-                        reader.onload = (e) => resolve(e.target.result);
-                        reader.readAsDataURL(file);
-                    } else { resolve(null); }
-                });
-            };
+            const toBase64 = file => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
 
             profilePicInput.addEventListener('change', async (e) => {
                 const file = e.target.files[0];
-                const base64 = await handleImageUpload(file);
-                if (base64) { state.profile.pic = base64; saveState(); render(); }
+                if (file) state.profile.avatar = await toBase64(file);
+                render();
             });
-
-            profileNameInput.addEventListener('input', () => { state.profile.name = profileNameInput.value; saveState(); });
-            profileSubtitleInput.addEventListener('input', () => { state.profile.subtitle = profileSubtitleInput.value; saveState(); });
-            
-            for (const [platform, input] of Object.entries(socialInputs)) {
-                input.addEventListener('input', () => { state.socials[platform] = input.value; saveState(); });
-            }
+            profileNameInput.addEventListener('input', () => state.profile.name = profileNameInput.value);
+            profileBioInput.addEventListener('input', () => state.profile.bio = profileBioInput.value);
 
             addLinkBtn.addEventListener('click', async () => {
                 const title = linkTitleInput.value.trim();
                 const url = linkUrlInput.value.trim();
                 const index = linkIndexInput.value;
-                const logoFile = linkLogoInput.files[0];
+                const iconFile = linkIconInput.files[0];
 
-                if (!title || !url) { alert('Please provide both a title and a URL.'); return; }
+                if (!title || !url) return alert('Title and URL are required.');
                 
-                const logo = await handleImageUpload(logoFile);
-                const newLink = { title, url, logo };
+                const icon = iconFile ? await toBase64(iconFile) : null;
+                const newLink = { title, url, icon };
                 
-                if (index) { state.links[parseInt(index)] = newLink; }
-                else { state.links.push(newLink); }
+                if (index) {
+                    if(!icon) newLink.icon = state.links[parseInt(index)].icon; // Keep old icon if new one isn't provided
+                    state.links[parseInt(index)] = newLink;
+                } else {
+                    state.links.push(newLink);
+                }
                 
-                saveState(); render(); resetLinkForm();
+                render();
+                resetLinkForm();
+            });
+
+            saveAllBtn.addEventListener('click', async () => {
+                saveAllBtn.textContent = 'Saving...';
+                saveAllBtn.disabled = true;
+                try {
+                    // Filter out any null/undefined links that might result from deletions
+                    const cleanedLinks = state.links.filter(link => link);
+                    await db.ref('/').set({ profile: state.profile, links: cleanedLinks });
+                    showNotification('Changes saved successfully!');
+                } catch (error) {
+                    showNotification('Error saving changes!', 'error');
+                    console.error("Firebase save error:", error);
+                } finally {
+                    saveAllBtn.textContent = 'Save All Changes to Live Site';
+                    saveAllBtn.disabled = false;
+                }
             });
             
-            cancelEditBtn.addEventListener('click', resetLinkForm);
-
             function resetLinkForm() {
                 linkTitleInput.value = ''; linkUrlInput.value = '';
-                linkLogoInput.value = ''; linkIndexInput.value = '';
+                linkIconInput.value = ''; linkIndexInput.value = '';
                 addLinkBtn.textContent = 'Add New Link';
                 cancelEditBtn.style.display = 'none';
             }
 
             window.editLink = (index) => {
                 const link = state.links[index];
-                linkTitleInput.value = link.title; linkUrlInput.value = link.url;
-                linkIndexInput.value = index; addLinkBtn.textContent = 'Update Link';
+                linkTitleInput.value = link.title;
+                linkUrlInput.value = link.url;
+                linkIndexInput.value = index;
+                addLinkBtn.textContent = 'Update Link';
                 cancelEditBtn.style.display = 'inline-block';
                 window.scrollTo(0, document.getElementById('links-management').offsetTop);
             };
@@ -368,7 +266,7 @@
             window.deleteLink = (index) => {
                 if (confirm('Are you sure you want to delete this link?')) {
                     state.links.splice(index, 1);
-                    saveState(); render();
+                    render();
                 }
             };
         });

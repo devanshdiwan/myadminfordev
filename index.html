@@ -123,7 +123,6 @@
             loginBtn.addEventListener('click', verifyPassword);
             passwordInput.addEventListener('keyup', e => e.key === 'Enter' && verifyPassword());
 
-            // --- Admin Panel Logic ---
             const firebaseConfig = {
                 apiKey: "AIzaSyB6S12pE6M9LbWJC0-wX9dJAboGZ2cYmy0",
                 authDomain: "skillforgex-6aaa1.firebaseapp.com",
@@ -180,7 +179,8 @@
                 profileBioInput.value = state.profile.bio || '';
                 
                 linksList.innerHTML = '';
-                state.links.forEach((link, index) => {
+                (state.links || []).forEach((link, index) => {
+                    if (!link) return; // Skip if a link is null/undefined after deletion
                     const li = document.createElement('li');
                     li.innerHTML = `
                         <div class="link-info"><strong>${link.title}</strong><span>${link.url}</span></div>
@@ -219,7 +219,7 @@
                 const newLink = { title, url, icon };
                 
                 if (index) {
-                    if(!icon) newLink.icon = state.links[parseInt(index)].icon; // Keep old icon if new one isn't provided
+                    if(!icon) newLink.icon = state.links[parseInt(index)].icon;
                     state.links[parseInt(index)] = newLink;
                 } else {
                     state.links.push(newLink);
@@ -233,12 +233,11 @@
                 saveAllBtn.textContent = 'Saving...';
                 saveAllBtn.disabled = true;
                 try {
-                    // Filter out any null/undefined links that might result from deletions
                     const cleanedLinks = state.links.filter(link => link);
                     await db.ref('/').set({ profile: state.profile, links: cleanedLinks });
                     showNotification('Changes saved successfully!');
                 } catch (error) {
-                    showNotification('Error saving changes!', 'error');
+                    showNotification('Error saving changes! Check Firebase Rules.', 'error');
                     console.error("Firebase save error:", error);
                 } finally {
                     saveAllBtn.textContent = 'Save All Changes to Live Site';
